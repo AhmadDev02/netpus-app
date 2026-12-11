@@ -11,7 +11,14 @@ import {
 } from '../../context/UserAuthContext';
 
 export default function Login() {
-  const { logIn, googleSignIn, resetPassword, firebaseReady } = useUserAuth();
+  const {
+    logIn,
+    googleSignIn,
+    resetPassword,
+    firebaseReady,
+    authRedirectError,
+    clearAuthRedirectError,
+  } = useUserAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -22,6 +29,8 @@ export default function Login() {
   const [notice, setNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const visibleError = error || authRedirectError;
+
   const destination =
     (location.state as { from?: { pathname?: string } } | null)?.from
       ?.pathname || '/home';
@@ -30,6 +39,7 @@ export default function Login() {
     event.preventDefault();
     setError('');
     setNotice('');
+    clearAuthRedirectError();
 
     if (!email.trim()) {
       setError('Masukkan alamat email Anda.');
@@ -54,13 +64,15 @@ export default function Login() {
   async function handleGoogleSignIn() {
     setError('');
     setNotice('');
+    clearAuthRedirectError();
     setSubmitting(true);
     try {
-      await googleSignIn();
-      navigate(destination, { replace: true });
+      const result = await googleSignIn();
+      if (result) {
+        navigate(destination, { replace: true });
+      }
     } catch (err) {
       setError(getFirebaseAuthErrorMessage(err));
-    } finally {
       setSubmitting(false);
     }
   }
@@ -139,10 +151,10 @@ export default function Login() {
             </div>
           )}
 
-          {error && (
+          {visibleError && (
             <div className="np-alert is-error" role="alert">
               <AlertIcon />
-              <span>{error}</span>
+              <span>{visibleError}</span>
             </div>
           )}
 

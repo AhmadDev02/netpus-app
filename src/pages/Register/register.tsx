@@ -11,7 +11,13 @@ import {
 } from '../../context/UserAuthContext';
 
 export default function Register() {
-  const { signUp, googleSignIn, firebaseReady } = useUserAuth();
+  const {
+    signUp,
+    googleSignIn,
+    firebaseReady,
+    authRedirectError,
+    clearAuthRedirectError,
+  } = useUserAuth();
   const navigate = useNavigate();
 
   const [displayName, setDisplayName] = useState('');
@@ -21,9 +27,12 @@ export default function Register() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const visibleError = error || authRedirectError;
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
+    clearAuthRedirectError();
 
     if (!displayName.trim()) {
       setError('Masukkan nama lengkap Anda.');
@@ -51,13 +60,15 @@ export default function Register() {
 
   async function handleGoogleSignUp() {
     setError('');
+    clearAuthRedirectError();
     setSubmitting(true);
     try {
-      await googleSignIn();
-      navigate('/home', { replace: true });
+      const result = await googleSignIn();
+      if (result) {
+        navigate('/home', { replace: true });
+      }
     } catch (err) {
       setError(getFirebaseAuthErrorMessage(err));
-    } finally {
       setSubmitting(false);
     }
   }
@@ -118,10 +129,10 @@ export default function Register() {
             </div>
           )}
 
-          {error && (
+          {visibleError && (
             <div className="np-alert is-error" role="alert">
               <AlertIcon />
-              <span>{error}</span>
+              <span>{visibleError}</span>
             </div>
           )}
 

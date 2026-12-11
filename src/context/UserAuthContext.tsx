@@ -8,11 +8,13 @@ import {
 } from 'react';
 import {
   createUserWithEmailAndPassword,
+  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
   User,
@@ -25,6 +27,8 @@ export interface AuthContextValue {
   user: User | null;
   loading: boolean;
   firebaseReady: boolean;
+  authRedirectError: string;
+  clearAuthRedirectError: () => void;
   logIn: (email: string, password: string) => Promise<UserCredential>;
   signUp: (
     email: string,
@@ -32,7 +36,7 @@ export interface AuthContextValue {
     displayName?: string
   ) => Promise<UserCredential>;
   logOut: () => Promise<void>;
-  googleSignIn: () => Promise<UserCredential>;
+  googleSignIn: () => Promise<UserCredential | void>;
   resetPassword: (email: string) => Promise<void>;
 }
 
@@ -58,18 +62,18 @@ export function getFirebaseAuthErrorMessage(error: unknown): string {
       case 'auth/popup-closed-by-user':
         return 'Login Google dibatalkan sebelum selesai.';
       case 'auth/popup-blocked':
-        return 'Popup login diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.';
+        return 'Popup login diblokir browser. Mengalihkan ke halaman login Google...';
       case 'auth/cancelled-popup-request':
         return 'Permintaan login Google dibatalkan karena ada proses lain yang berjalan.';
       case 'auth/unauthorized-domain':
-        return 'Domain ini belum diizinkan di Firebase Authentication. Tambahkan domain di Firebase Console > Authentication > Settings > Authorized domains.';
+        return 'Domain ini belum diizinkan di Firebase Authentication. Tambahkan domain ini di Firebase Console > Authentication > Settings > Authorized domains.';
       case 'auth/operation-not-allowed':
         return 'Metode login ini belum diaktifkan di Firebase Console > Authentication > Sign-in method.';
       case 'auth/network-request-failed':
         return 'Koneksi internet bermasalah. Periksa jaringan Anda dan coba lagi.';
       case 'auth/api-key-not-valid':
       case 'auth/invalid-api-key':
-        return 'API key Firebase di file .env tidak valid. Periksa kembali REACT_APP_FIREBASE_API_KEY.';
+        return 'API key Firebase di environment variable tidak valid. Periksa kembali REACT_APP_FIREBASE_API_KEY.';
       default:
         return `Autentikasi gagal (${error.code}).`;
     }
@@ -94,6 +98,7 @@ function requireAuth() {
 export function UserAuthContextProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(Boolean(auth));
+  const [authRedirectError, setAuthRedirectError] = useState<string>('');
 
   useEffect(() => {
     if (!auth) {
@@ -101,9 +106,28 @@ export function UserAuthContextProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    let authStateResolved = false;
+    let redirectResolved = false;
+
+    const finishLoadingIfReady = () => {
+      if (authStateResolved && redirectResolved) {
+        setLoading(false);
+      }
+    };
+
+    getRedirectResult(auth)
+      .catch((error) => {
+        setAuthRedirectError(getFirebaseAuthErrorMessage(error));
+      })
+      .finally(() => {
+        redirectResolved = true;
+        finishLoadingIfReady();
+      });
+
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-      setLoading(false);
+      authStateResolved = true;
+      finishLoadingIfReady();
     });
 
     return () => {
@@ -145,7 +169,20 @@ export function UserAuthContextProvider({ children }: { children: ReactNode }) {
       const firebaseAuth = requireAuth();
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
-      return signInWithPopup(firebaseAuth, provider);
+
+      try {
+        return await signInWithPopup(firebaseAuth, provider);
+      } catch (error) {
+        if (
+          error instanceof FirebaseError &&
+          error.code === 'auth/popup-blocked'
+        ) {
+          // Fallback to full-page redirect when popup cannot open
+          await signInWithRedirect(firebaseAuth, provider);
+          return;
+        }
+        throw error;
+      }
     }
 
     async function resetPassword(email: string) {
@@ -157,13 +194,15 @@ export function UserAuthContextProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       firebaseReady: Boolean(auth),
+      authRedirectError,
+      clearAuthRedirectError: () => setAuthRedirectError(''),
       logIn,
       signUp,
       logOut,
       googleSignIn,
       resetPassword,
     };
-  }, [user, loading]);
+  }, [user, loading, authRedirectError]);
 
   return (
     <UserAuthContext.Provider value={value}>
