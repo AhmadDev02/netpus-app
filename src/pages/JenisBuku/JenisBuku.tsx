@@ -1,76 +1,39 @@
-import React from 'react'
-import Footer from '../../components/Footer/Footer'
-import Navbar from '../../components/Navbar/Navbar'
-import {Layer4, Layer11, Layer6, Layer7, Layer3} from '../../img/indexImage'
-import Button from 'react-bootstrap/Button';
-import Card from 'react-bootstrap/Card';
 import { Link } from 'react-router-dom';
+import AppLayout from '../../components/Layout/AppLayout';
+import { BOOK_CATEGORIES } from '../../data/categories';
 
+export default function JenisBuku() {
+  return (
+    <AppLayout>
+      <section className="np-page-header">
+        <div className="np-container">
+          <p className="np-page-eyebrow">DIREKTORI RAK</p>
+          <h1 className="np-page-title">Jenis Buku</h1>
+          <p className="np-page-desc">
+            Pilih rak kategori di bawah ini untuk menelusuri buku sesuai bidang
+            bacaan Anda.
+          </p>
+        </div>
+      </section>
 
-const JenisBuku = () => {
-    return (
-        <>
-            <Navbar />
-            <div className="container mt-5 pt-5">
-                <Card style={{ width: '18rem' }}>
-                    <img src={Layer4} alt="" width={50} height={50} />
-                    <Card.Body>
-                        <Card.Text>
-                        <p className="fs-4">
-                            Programming
-                        </p>
-                        </Card.Text>
-                        <Button variant="primary"><Link className="text-white fw-bold text-decoration-none" to="/programming">Selengkapnya</Link></Button>
-                    </Card.Body>
-                </Card>
-                <Card style={{ width: '18rem' }}>
-                    <img src={Layer11} alt="" width={50} height={50} />
-                    <Card.Body>
-                        <Card.Text>
-                        <p className="fs-4">
-                            Santai
-                        </p>
-                        </Card.Text>
-                        <Button variant="primary"><Link className="text-white fw-bold text-decoration-none" to="/santai">Selengkapnya</Link></Button>
-                    </Card.Body>
-                </Card>
-                <Card style={{ width: '18rem' }}>
-                    <img src={Layer7} alt="" width={50} height={50} />
-                    <Card.Body>
-                        <Card.Text>
-                        <p className="fs-4">
-                            Story
-                        </p>
-                        </Card.Text>
-                        <Button variant="primary"><Link className="text-white fw-bold text-decoration-none" to="/story">Selengkapnya</Link></Button>
-                    </Card.Body>
-                </Card>
-                <Card style={{ width: '18rem' }}>
-                    <img src={Layer6} alt="" width={50} height={50} />
-                    <Card.Body>
-                        <Card.Text>
-                        <p className="fs-4">
-                            Edukasi
-                        </p>
-                        </Card.Text>
-                        <Button variant="primary"><Link className="text-white fw-bold text-decoration-none" to="/edukasi">Selengkapnya</Link></Button>
-                    </Card.Body>
-                </Card>
-                <Card style={{ width: '18rem' }}>
-                    <img src={Layer3} alt="" width={50} height={50} />
-                    <Card.Body>
-                        <Card.Text>
-                        <p className="fs-4">
-                            Teknologi
-                        </p>
-                        </Card.Text>
-                        <Button variant="primary"><Link className="text-white fw-bold text-decoration-none" to="/teknologi">Selengkapnya</Link></Button>
-                    </Card.Body>
-                </Card>
-            </div>
-            <Footer />
-        </>
-    )
+      <section className="np-container" aria-label="Daftar kategori buku">
+        <div className="np-category-grid">
+          {BOOK_CATEGORIES.map((category, index) => (
+            <Link
+              key={category.slug}
+              to={category.route}
+              className={`np-category-card${index === 0 ? ' is-featured' : ''}`}
+            >
+              <div>
+                <span className="np-category-shelf">{category.shelfCode}</span>
+                <h2 className="np-category-title">{category.title}</h2>
+                <p className="np-category-desc">{category.description}</p>
+              </div>
+              <span className="np-category-action">Buka rak {category.title}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </AppLayout>
+  );
 }
-
-export default JenisBuku

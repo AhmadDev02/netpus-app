@@ -1,14 +1,17 @@
-import React from 'react'
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
 
-const Footer = () => {
-    return (
-        <>
-            <footer className="container">
-                <p>&copy; 2022 ED_10, Generasi GIGIH 2.0. &middot; <Link to="#">Privacy</Link> &middot; <Link to="#">Terms</Link></p>
-            </footer>
-        </>
-    )
+export default function Footer() {
+  return (
+    <footer className="np-footer">
+      <div className="np-container np-footer-inner">
+        <p style={{ margin: 0 }}>
+          NetPus Perpustakaan Digital. Data katalog bersumber dari Google Books API.
+        </p>
+        <div className="np-footer-links">
+          <Link to="/privacy">Kebijakan Privasi</Link>
+          <Link to="/terms">Ketentuan Penggunaan</Link>
+        </div>
+      </div>
+    </footer>
+  );
 }
-
-export default Footer
