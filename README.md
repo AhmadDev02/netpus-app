@@ -106,6 +106,13 @@ Buka [http://localhost:3000](http://localhost:3000) di browser. Untuk membuat bu
 npm run build
 ```
 
+## Deploy ke Vercel
+
+1. Hubungkan repositori ke proyek baru di Vercel.
+2. Buka **Project Settings** > **Environment Variables**, lalu masukkan semua variabel yang sama seperti di `.env` (`REACT_APP_FIREBASE_API_KEY`, `REACT_APP_FIREBASE_AUTH_DOMAIN`, `REACT_APP_FIREBASE_PROJECT_ID`, `REACT_APP_FIREBASE_STORAGE_BUCKET`, `REACT_APP_FIREBASE_MESSAGING_SENDER_ID`, `REACT_APP_FIREBASE_APP_ID`, dan opsional `REACT_APP_GOOGLE_BOOKS_API_KEY`) karena `.env` lokal tidak ikut terunggah ke Git.
+3. File `vercel.json` sudah disertakan untuk menangani rewrite rute SPA React Router agar halaman seperti `/home` atau `/jenis-buku` tidak 404 saat di-refresh.
+4. Setelah mendapat domain Vercel (misalnya `nama-app.vercel.app`), buka **Firebase Console** > **Authentication** > **Settings** > **Authorized domains**, lalu tambahkan domain Vercel tersebut agar Login Google berjalan normal.
+
 ## Cara Penggunaan Aplikasi
 
 1. **Daftar atau Masuk**: Buka halaman awal (`/`). Pilih **Buat Akun Baru** di halaman `/register` atau gunakan tombol **Masuk dengan Google**. Jika lupa kata sandi, masukkan email Anda lalu klik **Lupa kata sandi?**.
