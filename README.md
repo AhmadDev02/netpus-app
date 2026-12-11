@@ -1,6 +1,30 @@
 # NetPus: Aplikasi Perpustakaan Digital
 
-NetPus adalah aplikasi web perpustakaan digital berbasis React dan TypeScript yang terhubung dengan **Firebase Authentication** untuk manajemen akun dan **Google Books API** untuk pencarian serta penelusuran katalog buku.
+## Ringkasan Proyek
+
+NetPus adalah aplikasi web perpustakaan digital berbasis Single Page Application (SPA) yang dibangun dengan React dan TypeScript. Aplikasi ini membantu pengguna mencari buku, menelusuri rak kategori tematik, melihat daftar terbitan terbaru, dan membaca ringkasan beserta tautan pratinjau resmi buku dari **Google Books API** di balik sistem akun **Firebase Authentication**.
+
+## Deskripsi Detail dan Alur Kerja
+
+Secara arsitektur, NetPus memisahkan lapisan konfigurasi, autentikasi, layanan API, dan antarmuka pengguna:
+
+1. **Autentikasi dan Perlindungan Rute**: Pengguna masuk melalui halaman Login (`/`) atau mendaftar di (`/register`) menggunakan Email/Kata Sandi maupun akun Google. `UserAuthContext` memantau sesi melalui `onAuthStateChanged` dan menangani fallback otomatis dari `signInWithPopup` ke `signInWithRedirect` jika popup diblokir browser. Seluruh halaman katalog dijaga oleh `ProtectedRoute` agar hanya dapat dibuka setelah pengguna terautentikasi.
+2. **Pencarian dan Pengambilan Katalog**: Layanan `src/services/booksApi.ts` mengambil data buku dari Google Books Volumes API (`GET /volumes`) menggunakan `axios` dengan dukungan `AbortController`, timeout permintaan, konversi URL sampul ke HTTPS, serta normalisasi metadata agar aman terhadap data buku yang tidak lengkap.
+3. **Penelusuran Kategori dan Filter Instan**: Halaman **Beranda** (`/home`) menyediakan pencarian bebas dan topik cepat, **Buku Terbaru** (`/newest`) mengurutkan terbitan terbaru (`orderBy=newest`), **Jenis Buku** (`/jenis-buku`) menampilkan lima rak kategori (Programming, Teknologi, Edukasi, Story & Fiksi, Bacaan Santai), dan **Koleksi** (`/koleksi-buku`) memuat daftar buku belajar. Setiap halaman katalog dilengkapi penyaringan instan di sisi klien serta state Loading, Error, dan Empty yang jelas.
+4. **Detail dan Pratinjau Buku**: Memilih **Lihat Detail** pada kartu buku membuka `BookDetailModal` yang menampilkan sampul, penulis, penerbit, tahun terbit, jumlah halaman, kategori, ringkasan, dan tautan eksternal pratinjau ke Google Books.
+
+## Teknologi yang Digunakan
+
+| Kategori | Teknologi | Peran di Proyek |
+|---|---|---|
+| Antarmuka & Bahasa | React `18.2`, TypeScript `4.7` | Pembangunan komponen UI modular dengan type checking statis |
+| Routing | React Router DOM `6.3` | Navigasi SPA, redirect, dan proteksi rute privat/publik |
+| Autentikasi | Firebase SDK `9.8` (`firebase/auth`) | Login/Register Email & Password, Google Sign-In, dan reset kata sandi |
+| Katalog Buku | Google Books API v1 | Sumber metadata buku, sampul, sinopsis, dan tautan pratinjau |
+| HTTP Client | Axios `0.27` | Pengambilan data API dengan timeout, `AbortSignal`, dan pemetaan error |
+| Styling & Tipografi | CSS Custom Properties, Google Fonts (`Newsreader`, `Plus Jakarta Sans`) | Tata letak responsif dan sistem desain konsisten tanpa konflik style global |
+| Build & Tooling | Create React App (`react-scripts 5.0.1`), ESLint | Kompilasi TypeScript/JS, bundling produksi, dan pembacaan variabel `.env` (`REACT_APP_*`) |
+| Deployment | Vercel (`vercel.json`) | Hosting produksi dengan rewrite SPA serta reverse proxy `/__/auth/*` untuk Firebase Auth |
 
 ## Fitur Utama
 
