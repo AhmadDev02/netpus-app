@@ -110,8 +110,9 @@ npm run build
 
 1. Hubungkan repositori ke proyek baru di Vercel.
 2. Buka **Project Settings** > **Environment Variables**, lalu masukkan semua variabel yang sama seperti di `.env` (`REACT_APP_FIREBASE_API_KEY`, `REACT_APP_FIREBASE_AUTH_DOMAIN`, `REACT_APP_FIREBASE_PROJECT_ID`, `REACT_APP_FIREBASE_STORAGE_BUCKET`, `REACT_APP_FIREBASE_MESSAGING_SENDER_ID`, `REACT_APP_FIREBASE_APP_ID`, dan opsional `REACT_APP_GOOGLE_BOOKS_API_KEY`) karena `.env` lokal tidak ikut terunggah ke Git.
-3. File `vercel.json` sudah disertakan untuk menangani rewrite rute SPA React Router agar halaman seperti `/home` atau `/jenis-buku` tidak 404 saat di-refresh.
-4. Setelah mendapat domain Vercel (misalnya `nama-app.vercel.app`), buka **Firebase Console** > **Authentication** > **Settings** > **Authorized domains**, lalu tambahkan domain Vercel tersebut agar Login Google berjalan normal.
+3. Untuk menghindari pemblokiran third-party cookie Chrome saat login Google di Vercel, isi `REACT_APP_FIREBASE_AUTH_DOMAIN` di Vercel dengan domain Vercel Anda (misalnya `nama-app.vercel.app`), sesuaikan tujuan `/__/auth/(.*)` di `vercel.json` ke `<project_id>.firebaseapp.com`, dan tambahkan `https://<domain-vercel-anda>/__/auth/handler` ke **Authorized redirect URIs** pada OAuth Client di Google Cloud Console.
+4. File `vercel.json` juga menangani rewrite rute SPA React Router agar halaman seperti `/home` atau `/jenis-buku` tidak 404 saat di-refresh.
+5. Pastikan domain Vercel Anda sudah ditambahkan di **Firebase Console** > **Authentication** > **Settings** > **Authorized domains**.
 
 ## Cara Penggunaan Aplikasi
 
